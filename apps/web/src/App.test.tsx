@@ -19,7 +19,7 @@ describe('landing route', () => {
   it('mounts every frame of the scroll-driven film', () => {
     const { container } = renderWithProviders(<App />, { route: '/' })
 
-    // All eleven stills are in the DOM from the start and cross-fade on
+    // All the stills are in the DOM from the start and cross-fade on
     // scroll — nothing is swapped in later, so nothing can pop in unloaded.
     Object.values(STORY_ASSETS).forEach((src) => {
       expect(container.querySelector(`img[src="${src}"]`)).toBeInTheDocument()

@@ -56,6 +56,16 @@ describe('the scene bands', () => {
     expect(scenes.at(-1)?.[0]).toBe('logo')
   })
 
+  it('runs the collision as three frames of increasing damage', () => {
+    // The bug this guards: an earlier cut converged both cars on the same
+    // centre point so they overlapped with no impact, then faded in a wider
+    // frame afterwards, which played as them springing back apart. Contact,
+    // crumple and settle must stay in that order and never reverse.
+    expect(SCENES.impact1.from).toBeLessThan(SCENES.impact2.from)
+    expect(SCENES.impact2.from).toBeLessThan(SCENES.impactSettled.from)
+    expect(SCENES.carsEnter.to).toBeLessThanOrEqual(SCENES.impact1.from)
+  })
+
   it('leaves no gap wide enough to read as a dead stage', () => {
     // Anything past ~8% of the page with nothing entering would feel like the
     // film had stalled.
@@ -75,15 +85,15 @@ describe('the scene bands', () => {
 })
 
 describe('the asset registry', () => {
-  it('covers the eleven frames of the storyboard', () => {
-    expect(Object.keys(STORY_ASSETS)).toHaveLength(11)
+  it('covers every frame of the storyboard', () => {
+    expect(Object.keys(STORY_ASSETS)).toHaveLength(12)
   })
 
   it('points at ASCII paths only', () => {
     // The originals have Arabic names with spaces; those are fragile in URLs,
     // so they were copied to /story with plain names.
     Object.values(STORY_ASSETS).forEach((src) => {
-      expect(src).toMatch(/^\/story\/[a-z-]+\.png$/)
+      expect(src).toMatch(/^\/story\/[a-z0-9-]+\.png$/)
     })
   })
 })

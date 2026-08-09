@@ -38,7 +38,7 @@ function Layer({
  * Scene order (see `story.ts` for the bands):
  *  1. the road alone          5. the camera, accident inside the screen
  *  2. a car from each side    6. the screen morphs into a report
- *  3. approach, then impact   7. received
+ *  3. contact, crumple, settle  7. received
  *  4. quiet, the phone rises  8. a circle, and the logo born from the phone
  */
 export function ScrollStoryStage() {
@@ -58,52 +58,62 @@ export function ScrollStoryStage() {
         }}
       />
 
-      {/* 2 — one car from each side. The two moving elements of this scene, and
-          they slide in rather than race: no exaggerated speed. */}
+      {/* 2 — one car from each side. They stop **short of one another**: the
+          gap they hold is the approach, and the held beat before contact.
+          Converging both to the centre is what made them pass through each
+          other, so each stops a fifth of the viewport off-centre. */}
       <Layer
         src={STORY_ASSETS.carLeft}
-        opacity={window_(0.06, 0.16, 0.23, 0.28)}
-        transform={`translateX(calc(-58vw * (1 - ${ramp(0.06, 0.2)})))`}
-        className="max-h-[34svh] ltr:right-auto"
+        opacity={window_(0.06, 0.16, 0.25, 0.29)}
+        transform={`translateX(calc(-20vw - 40vw * (1 - ${ramp(0.06, 0.21)})))`}
+        className="max-h-[30svh]"
       />
       <Layer
         src={STORY_ASSETS.carRight}
-        opacity={window_(0.06, 0.16, 0.23, 0.28)}
-        transform={`translateX(calc(58vw * (1 - ${ramp(0.06, 0.2)})))`}
+        opacity={window_(0.06, 0.16, 0.25, 0.29)}
+        transform={`translateX(calc(20vw + 40vw * (1 - ${ramp(0.06, 0.21)})))`}
+        className="max-h-[30svh]"
+      />
+
+      {/* 3 — the impact, as three frames that share one framing so the
+          cross-fades read as one continuous event. The only shot change is
+          into this sequence, and a deliberate scale-in marks it as the camera
+          moving closer rather than the cars jumping. */}
+      <Layer
+        src={STORY_ASSETS.impact1}
+        opacity={window_(SCENES.impact1.from, SCENES.impact1.to, 0.33, 0.36)}
+        transform={`scale(calc(0.96 + ${ramp(0.26, 0.33)} * 0.04))`}
+        className="max-h-[34svh]"
+      />
+      <Layer
+        src={STORY_ASSETS.impact2}
+        opacity={window_(SCENES.impact2.from, SCENES.impact2.to, 0.39, 0.42)}
+        // The shudder: one small kick at contact, driven by scroll position
+        // rather than a keyframe loop, so it happens once where the scroll
+        // puts it and never repeats.
+        transform={`translateX(calc(-5px * (1 - ${ramp(0.33, 0.4)})))`}
+        className="max-h-[34svh]"
+      />
+      <Layer
+        src={STORY_ASSETS.impactSettled}
+        opacity={window_(SCENES.impactSettled.from, SCENES.impactSettled.to, 0.58, 0.66)}
+        transform={`scale(calc(1.01 - ${ramp(0.39, 0.5)} * 0.01))`}
         className="max-h-[34svh]"
       />
 
-      {/* 3a — the approach, held. The pair arrives as one frame so nothing
-          twitches during the pause before impact. */}
-      <Layer
-        src={STORY_ASSETS.approach}
-        opacity={window_(SCENES.approach.from, SCENES.approach.to, 0.33, 0.37)}
-        transform={`scale(calc(0.98 + ${ramp(0.24, 0.33)} * 0.04))`}
-        className="max-h-[38svh]"
-      />
-
-      {/* 3b — impact. A single small shudder driven by scroll position, not a
-          keyframe loop: it happens once, where the scroll puts it. */}
-      <Layer
-        src={STORY_ASSETS.impact}
-        opacity={window_(SCENES.impact.from, SCENES.impact.to, 0.56, 0.64)}
-        transform={`translateX(calc(6px * (1 - ${ramp(0.34, 0.42)}) * (1 - ${ramp(0.34, 0.42)}))) scale(calc(1.02 - ${ramp(0.34, 0.5)} * 0.02))`}
-        className="max-h-[38svh]"
-      />
-
-      {/* 3c — light smoke, not an explosion. A soft blob is more honest than a
-          particle system we do not have an asset for. */}
+      {/* Light smoke, not an explosion. A soft blob is more honest than a
+          particle system we have no asset for. */}
       <div
-        className="absolute left-1/2 top-1/2 size-[46svh] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(226,232,240,0.16),transparent_65%)] blur-2xl"
-        style={{ opacity: window_(0.35, 0.42, 0.5, 0.58) }}
+        className="absolute left-1/2 top-1/2 size-[42svh] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(226,232,240,0.13),transparent_65%)] blur-2xl"
+        style={{ opacity: window_(0.34, 0.4, 0.5, 0.58) }}
       />
 
       {/* 4 — the phone rises from below. The one moving element here; the crash
           behind it is already still. */}
       <Layer
         src={STORY_ASSETS.phone}
-        opacity={window_(SCENES.phone.from, SCENES.phone.to, 0.55, 0.6)}
-        transform={`translateY(calc(52svh * (1 - ${ramp(0.42, 0.54)})))`}
+        opacity={window_(SCENES.phone.from, SCENES.phone.to, 0.58, 0.63)}
+        transform={`translateY(calc(52svh * (1 - ${ramp(0.46, 0.57)})))`}
         className="max-h-[56svh]"
       />
 
@@ -200,12 +210,12 @@ export function ScrollStoryStage() {
 
       {/* Scrims. Lighter than the video stage's were: the later scenes are the
           payoff, and a heavy veil at the bottom of the page would bury them. */}
-      <div className="absolute inset-0 bg-gradient-to-b from-[#04101b]/80 via-[#04101b]/20 to-[#04101b]/85" />
+      <div className="absolute inset-0 bg-gradient-to-b from-[#04101b]/55 via-transparent to-[#04101b]/60" />
       <div
         className="absolute inset-0 bg-[#04101b]"
-        style={{ opacity: `calc(0.06 + ${ramp(0, 1)} * 0.2)` }}
+        style={{ opacity: `calc(0.02 + ${ramp(0, 1)} * 0.08)` }}
       />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_45%,rgba(4,16,27,0.7)_100%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_55%,rgba(4,16,27,0.45)_100%)]" />
     </div>
   )
 }
