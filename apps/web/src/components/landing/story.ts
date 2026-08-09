@@ -18,8 +18,19 @@ export const STORY_ASSETS = {
   road: '/story/road.png',
   carLeft: '/story/car-left.png',
   carRight: '/story/car-right.png',
-  approach: '/story/approach.png',
-  impact: '/story/impact.png',
+  /**
+   * The collision, in order of increasing damage and never the reverse.
+   *
+   * All three share one 666×375 framing, so the cross-fades between them are
+   * seamless — which is the whole reason the impact reads as a single event
+   * instead of a series of cuts. An earlier pass slid the two single cars into
+   * the *same* centre point (both ending at translateX(0), so they overlapped
+   * with no impact at all) and then faded in a wider "approach" frame
+   * afterwards, which played as the cars springing back apart.
+   */
+  impact1: '/story/impact-1.png',
+  impact2: '/story/impact-2.png',
+  impactSettled: '/story/impact-settled.png',
   phone: '/story/phone.png',
   filming: '/story/filming.png',
   phoneCamera: '/story/phone-camera.png',
@@ -62,13 +73,18 @@ export function fadeIn(from: number, to: number): string {
 export const SCENES = {
   /** 1 — the road alone. */
   road: { from: 0, to: 0.1 },
-  /** 2 — a car from each side. */
+  /**
+   * 2 — a car from each side, stopping **short of one another**. The gap they
+   * hold is the approach; there is no separate wider frame afterwards, because
+   * that is what previously read as the cars moving backwards.
+   */
   carsEnter: { from: 0.08, to: 0.22 },
-  /** 3 — approach, a held beat, then a light impact. */
-  approach: { from: 0.24, to: 0.32 },
-  impact: { from: 0.33, to: 0.4 },
+  /** 3 — contact, then crumple, then settle. Damage only ever increases. */
+  impact1: { from: 0.26, to: 0.32 },
+  impact2: { from: 0.33, to: 0.38 },
+  impactSettled: { from: 0.39, to: 0.44 },
   /** 4 — quiet, then the phone rises. */
-  phone: { from: 0.42, to: 0.52 },
+  phone: { from: 0.46, to: 0.55 },
   /** 5 — the camera; the accident moves inside the screen. */
   filming: { from: 0.54, to: 0.62 },
   screen: { from: 0.64, to: 0.7 },

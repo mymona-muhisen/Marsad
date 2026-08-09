@@ -60,8 +60,13 @@ const icons: Record<string, LucideIcon> = {
 /** Staggers a reveal so items in a group cascade instead of popping together. */
 const delay = (ms: number) => ({ '--reveal-delay': `${ms}ms` }) as CSSProperties
 
-const glass =
-  'rounded-3xl border border-white/10 bg-white/[0.055] backdrop-blur-xl'
+/**
+ * Deliberately no `backdrop-blur`: the blur was smearing the film behind every
+ * card, which is exactly what made the copy overpower the scene. A hairline
+ * border and the faintest fill are enough to hold a card together while the
+ * animation stays sharp through it.
+ */
+const glass = 'rounded-3xl border border-white/10 bg-white/[0.03]'
 
 const linkButton =
   'inline-flex items-center justify-center rounded-full border border-white/20 bg-white/5 px-7 py-3.5 text-sm font-semibold text-white/90 backdrop-blur-md transition hover:border-white/40 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:text-base'
@@ -347,7 +352,7 @@ function Steps() {
                 <div
                   className={cn(
                     glass,
-                    'flex flex-col gap-5 p-6 transition-colors duration-300 hover:border-white/25 hover:bg-white/[0.09] sm:flex-row sm:items-start sm:gap-7 sm:p-8',
+                    'flex flex-col gap-5 p-6 transition-colors duration-300 hover:border-white/25 hover:bg-white/[0.06] sm:flex-row sm:items-start sm:gap-7 sm:p-8',
                   )}
                 >
                   <div className="flex items-center gap-4 sm:flex-col sm:gap-3">
@@ -399,16 +404,18 @@ function Audiences() {
                 style={delay(i * 80)}
                 className={cn(
                   glass,
-                  'group p-7 transition-colors duration-300 hover:border-white/25 hover:bg-white/[0.09]',
+                  'group p-7 transition-colors duration-300 hover:border-white/25 hover:bg-white/[0.06]',
                 )}
               >
                 <span className="flex size-11 items-center justify-center rounded-2xl bg-white/8 text-accent-soft ring-1 ring-inset ring-white/10 transition-colors group-hover:bg-[#1f4e79]/60">
                   {Icon ? <Icon className="size-5" /> : null}
                 </span>
+                {/* Title only. The body text is still in the lang file — put
+                    the <p> back to restore it — but five paragraphs here sat
+                    directly over the phone and camera scenes. */}
                 <h3 className="mt-6 text-lg font-semibold tracking-tight">
                   {item.title}
                 </h3>
-                <p className="mt-3 text-sm leading-7 text-white/65">{item.body}</p>
               </article>
             )
           })}
@@ -448,9 +455,6 @@ function Trust() {
                   <h3 className="text-lg font-semibold tracking-tight">
                     {item.title}
                   </h3>
-                  <p className="mt-3 text-sm leading-7 text-white/65">
-                    {item.body}
-                  </p>
                 </div>
               </article>
             )
