@@ -12,14 +12,6 @@ export const brand = {
 } as const
 
 /**
- * The background film. It is purely decorative — every fact on the page is in
- * the text — so the stage is hidden from assistive tech.
- */
-export const heroVideo = {
-  src: '/accdient.mp4',
-} as const
-
-/**
  * Target paths for the page's calls to action. `/report/new` is the accident
  * wizard, which a later sprint builds; the rest are live routes today.
  */
