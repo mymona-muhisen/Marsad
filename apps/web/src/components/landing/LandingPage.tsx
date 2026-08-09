@@ -25,10 +25,10 @@ import { Link } from 'react-router'
 import { cn } from '@/lib/utils'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import { useRevealOnScroll } from '@/hooks/useRevealOnScroll'
-import { useScrollScrubbedVideo } from '@/hooks/useScrollScrubbedVideo'
+import { useScrollProgress } from '@/hooks/useScrollProgress'
 import { useLocale } from '@/i18n/useLocale'
 import { useTranslatedList } from '@/i18n/useTranslatedList'
-import { ScrollVideoStage } from './ScrollVideoStage'
+import { ScrollStoryStage } from './ScrollStoryStage'
 import {
   audienceIcons,
   brand,
@@ -577,20 +577,21 @@ function Footer() {
 /**
  * Public landing page (unauthenticated visitors).
  *
- * The whole page is one scroll scene: a pinned video sits behind the content
- * and its timeline is bound to scroll position, so the film runs from the very
- * top of the page to the very bottom and never plays on its own.
+ * The whole page is one scroll scene: a pinned stage sits behind the content
+ * and the scroll position drives an eight-scene film across it, so the page
+ * reads as one continuous shot from its first pixel to its last and nothing
+ * ever plays on its own.
+ *
+ * The scenes are aligned to the sections that scroll over them — the collision
+ * lands under "حادث بسيط، ومسار طويل", the phone rises as "خمس خطوات" begins,
+ * and the logo is born from the phone under the closing call to action.
  */
 export function LandingPage() {
   const sceneRef = useRef<HTMLDivElement>(null)
-  const videoRef = useRef<HTMLVideoElement>(null)
+
   const prefersReducedMotion = usePrefersReducedMotion()
 
-  useScrollScrubbedVideo({
-    sceneRef,
-    videoRef,
-    enabled: !prefersReducedMotion,
-  })
+  useScrollProgress(sceneRef, { enabled: !prefersReducedMotion })
   useRevealOnScroll(sceneRef)
 
   return (
@@ -598,7 +599,7 @@ export function LandingPage() {
       ref={sceneRef}
       className="relative isolate bg-[#04101b] text-white selection:bg-accent/30"
     >
-      <ScrollVideoStage videoRef={videoRef} />
+      <ScrollStoryStage />
 
       {/* Pulled back over the pinned stage so the film reads as the page's
           background for its entire length. */}

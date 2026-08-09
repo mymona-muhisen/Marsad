@@ -2,7 +2,8 @@ import { screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { renderWithProviders } from '@/test/utils'
-import { heroVideo, routes } from '@/components/landing/content'
+import { routes } from '@/components/landing/content'
+import { STORY_ASSETS } from '@/components/landing/story'
 import ar from '@/i18n/locales/ar.json'
 import App from './App'
 
@@ -15,16 +16,24 @@ describe('landing route', () => {
     ).toBeInTheDocument()
   })
 
-  it('mounts the scroll-driven background film', () => {
+  it('mounts every frame of the scroll-driven film', () => {
     const { container } = renderWithProviders(<App />, { route: '/' })
-    const video = container.querySelector('video')
 
-    expect(video).toHaveAttribute('src', heroVideo.src)
-    // React reflects `muted` as a property rather than an attribute.
-    expect(video?.muted).toBe(true)
-    // Autoplay is never used: the scene is driven by scroll position only.
-    expect(video).not.toHaveAttribute('autoplay')
-    expect(video).not.toHaveAttribute('loop')
+    // All eleven stills are in the DOM from the start and cross-fade on
+    // scroll — nothing is swapped in later, so nothing can pop in unloaded.
+    Object.values(STORY_ASSETS).forEach((src) => {
+      expect(container.querySelector(`img[src="${src}"]`)).toBeInTheDocument()
+    })
+  })
+
+  it('drives the film from scroll alone, with no video and no autoplay', () => {
+    const { container } = renderWithProviders(<App />, { route: '/' })
+
+    expect(container.querySelector('video')).toBeNull()
+    // The stage is decorative: the story is told again in the section copy.
+    expect(
+      container.querySelector('[aria-hidden="true"] img[src="/story/road.png"]'),
+    ).toBeInTheDocument()
   })
 
   it('points every report call-to-action at the reporting route', () => {
